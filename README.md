@@ -102,7 +102,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `beschreibung` | leer | ein Satz: wofür der Dienst gemacht ist; steht in der Oberfläche und geht als Zweck der Selbstauskunft an die Leitstelle |
 | `oberflaeche` | keine | Adresse einer eigenen Oberfläche des Dienstes; die Karte bekommt einen Knopf zum Öffnen |
 | `port` | keiner | erreichbar heißt: der Port nimmt Verbindungen an (IPv4 oder IPv6) |
-| `pruefadresse` | keine | strenger: eine Antwort unter 500 von dieser Adresse |
+| `pruefadresse` | keine | strenger: eine Antwort unter 500 von dieser Adresse. Antwortet sie mit 500 oder mehr und JSON mit `zustand` `gestoert` oder `ohne_zugang` (so melden Klangwerk und Bildwerk etwa ein fehlendes Modell), endet der Start sofort mit ihrer `meldung` |
 | `faehigkeiten` | Pflicht | mindestens eine: `stimme`, `stimme_klonen`, `hoeren`, `sprecher_erkennen`, `sprecher_trennen`, `bild_erzeugen`, `musik`, ... |
 | `eignung` | leer | wofür er besonders taugt, Wörter aus `denken`, `programmieren`, `lange_texte`, `schnell`, `gruendlich` (Selbstauskunft) |
 | `sprachen` | leer | Sprachen, die er kann, als Kürzel nach ISO 639-1 (`de`, `en`); leer heißt nicht angegeben (Selbstauskunft) |
@@ -110,7 +110,8 @@ werden mit einer lesbaren Meldung übergangen.
 | `instanzen` | 1 | so viele Prozesse darf die Leitstelle bei Andrang starten; Instanz n heißt `<kennung>.<n>`, läuft auf `port + 100 (n-1)` und bekommt ihren Port in `MASCHINENRAUM_PORT` (im `befehl` als `$MASCHINENRAUM_PORT`, Pflicht ab 2). Weitere Instanzen folgen der Datei; angehalten sind sie weg, nach einem Neustart des Maschinenraums werden laufende wiedergefunden (siehe unten) |
 | `speicher_gb` | 1 | Anmeldung: was der Dienst bei der Arbeit braucht; Grundlage der Planung und der harten Grenze (ehrlich angeben, die Oberfläche zeigt die gemessene Spitze daneben) |
 | `speicher_grenze_gb` | leer | eigene harte Grenze; leer: `speicher_gb` mal Faktor plus Zuschlag (Speicherschutz) |
-| `startzeit_s` | 120 | so lange darf der Start bis zur Erreichbarkeit dauern |
+| `startzeit_s` | 120 | so lange darf der Start ohne Fortschritt dauern, bis er erreichbar ist. Fortschritt: der Dienst rechnet ab `aktiv_ab_prozent` oder sein Speicher wächst; ein Modell über Links aufs Hauptlager lädt fast ohne Rechenlast, sein Speicher wächst aber stetig |
+| `startzeit_hoechstens_s` | dreimal `startzeit_s` | länger dauert kein Start, auch wenn er noch vorankommt; nie kleiner als `startzeit_s` |
 | `anhaltezeit_s` | 20 | so lange darf das Beenden dauern, danach hart |
 | `umgebung` | leer | zusätzliche Umgebungsvariablen |
 | `umgebung_datei` | keine | Datei mit Zeilen `NAME=WERT`, zum Beispiel die `.env` eines Projekts |
