@@ -334,7 +334,7 @@ async def test_dienste_finden_die_modellablage(tmp_path: Path):
     o = ordner_mit_dienst(tmp_path, freier_port(), umgebung='{ EIGEN = "$MASCHINENRAUM_MODELLE/bild" }')
     v = verwalter(o)
     await v.runde()
-    env = v.dienste["probe"]._umgebung()
+    env = v.dienste["probe"].umgebung()
     assert env["MASCHINENRAUM_MODELLE"] == str(o.modelle) and env["HF_HUB_CACHE"] == str(o.modelle / "huggingface")
     assert env["EIGEN"] == str(o.modelle / "bild")
     assert "HF_HOME" not in env      # Anmeldedaten von Hugging Face bleiben, wo sie sind
@@ -343,4 +343,4 @@ async def test_dienste_finden_die_modellablage(tmp_path: Path):
 async def test_dienstdatei_geht_vor_der_ablage(tmp_path: Path):
     v = verwalter(ordner_mit_dienst(tmp_path, freier_port(), umgebung='{ HF_HUB_CACHE = "/anderswo" }'))
     await v.runde()
-    assert v.dienste["probe"]._umgebung()["HF_HUB_CACHE"] == "/anderswo"
+    assert v.dienste["probe"].umgebung()["HF_HUB_CACHE"] == "/anderswo"

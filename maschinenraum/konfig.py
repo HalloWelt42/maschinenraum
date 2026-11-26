@@ -225,6 +225,9 @@ class DienstVorlage(Vorlage):
                            "läuft auf port + 100 (n-1), ihren Port nimmt der befehl als $MASCHINENRAUM_PORT")
     eignung: list[Eignung] = Field(default_factory=list, description="wofür er besonders taugt (denken, programmieren, lange_texte, schnell, gruendlich); geht mit der beschreibung als Selbstauskunft an die Leitstelle")
     sprachen: list[str] = Field(default_factory=list, description="Sprachen, die er kann (ISO 639-1, etwa de, en); leer heißt nicht angegeben")
+    modellpruefung: list[str] = Field(default_factory=list, description="Befehl, der ohne Laden und ohne Netz prüft, ob das Modell "
+                                      "des Dienstes da ist: Rückgabe 0 vorhanden, 1 fehlt, die letzte Zeile ist der Grund; läuft im "
+                                      "ordner mit der Umgebung des Dienstes. Leer: ungeprüft (wie früher)")
 
     @model_validator(mode="after")
     def _instanzen_brauchen_port(self) -> "DienstVorlage":

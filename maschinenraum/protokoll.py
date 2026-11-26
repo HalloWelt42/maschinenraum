@@ -127,6 +127,19 @@ class Selbstauskunft(BaseModel):
     quantisierung: str | None = None                         # wie der Dienst sie nennt, etwa 4bit, FP8
 
 
+class Modellstand(str, Enum):
+    VORHANDEN = "vorhanden"      # die Modellprüfung der Dienstdatei fand alles
+    FEHLT = "fehlt"              # sie fand es nicht (auch Links ins Leere): der Dienst startet nicht
+    UNGEPRUEFT = "ungeprueft"    # keine Modellprüfung in der Dienstdatei, oder sie selbst scheiterte: wie früher
+
+
+class Modellpruefung(BaseModel):
+    """Ob das Modell eines Dienstes da ist, aus seiner Modellprüfung, ohne ihn zu starten (MR-7)."""
+
+    stand: Modellstand = Modellstand.UNGEPRUEFT
+    grund: str = ""
+
+
 class ProzessBericht(BaseModel):
     """Ein Dienst, den der Agent verwaltet (eine Datei in seinem Ordner `dienste/`)."""
 
@@ -148,6 +161,7 @@ class ProzessBericht(BaseModel):
     grenze_gb: float | None = None      # harte Grenze: darüber beendet der Agent ihn sofort; None: ohne Speicherwache
     sperre: str | None = None           # nach einem Speicherabbruch gesperrt (der Grund); startet erst wieder, wenn ein Mensch sie aufhebt
     meldung: str = ""
+    modell: Modellpruefung = Field(default_factory=Modellpruefung)   # fehlt das Modell, startet er nicht (seit 0.25.0)
 
 
 class Dienstliste(BaseModel):

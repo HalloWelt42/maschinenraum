@@ -124,6 +124,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `anhaltebefehl` | keiner | hält den Dienst mit einem Befehl an statt per Signal; Pflicht bei `befehle` |
 | `prozessmuster` | keines | regulärer Ausdruck auf die Befehlszeile der Prozesse, deren Speicher zählt (bei `befehle`) |
 | `braucht` | leer | Kennungen von Diensten, die vorher laufen müssen; sie werden mitgestartet |
+| `modellpruefung` | leer | Befehl, der ohne Laden und ohne Netz prüft, ob das Modell des Dienstes da ist (siehe Modellstand); leer: ungeprüft |
 
 
 ## Nur KI-Dienste
@@ -165,6 +166,26 @@ ohne es neu zu starten (die Leitstelle startet bei Bedarf); was über der Höchs
 nachweislich von ihm stammt (eigene Gruppe), beendet er. Ein fremdes Programm auf dem Port einer solchen Stufe bleibt
 unberührt. Erst wenn alles Laufende übernommen ist, beginnt die Beobachtung; vorher hielte sie eigene Dienste für fremd.
 
+
+## Modellstand
+
+Ob das Modell eines Dienstes da ist, sagt der Dienst selbst: seine Dienstdatei nennt unter `modellpruefung` einen
+Befehl, der ohne Laden und ohne Netz prüft (Klangwerk und Bildwerk: `<dienst> --pruefen`). Er läuft im `ordner` mit der
+Umgebung des Dienstes. Rückgabe 0 heißt vorhanden, 1 heißt fehlt; die letzte Zeile der Ausgabe ist der Grund (eine
+führende Marke `vorhanden:` oder `fehlt:` gehört nicht dazu). Jede andere Rückgabe, eine Zeitüberschreitung (60 s)
+oder ein Befehl, der nicht startet, heißt ungeprüft: der Dienst startet wie ohne Prüfung, das Protokoll nennt den
+Fehler.
+
+- **Wann:** Die Modellwache prüft neu, sobald sich die Modellablage ändert, sonst alle 10 Minuten. Den Wechsel erkennt
+  sie im Messtakt an einem Fingerabdruck aus den Ordnern der Ablage und den Wurzeln der Ziele ihrer Links (etwa das
+  eingehängte Hauptlager unter `/Volumes`); dafür liest sie keine Datei übers Netz. Vor jedem Start fragt sie einen
+  frischen Stand ab.
+- **Fehlt das Modell:** Der Dienst startet nicht, auf keinem Weg (von Hand, Leitstelle, Sollzustand, Neustart,
+  Abhängigkeit); die Absage kommt sofort mit "Modell fehlt: Grund". Er bleibt aus, die Oberfläche zeigt den Grund in
+  seiner Meldung. Links ins Leere (ausgelagert mit Links, Hauptlager nicht eingehängt) zählen als fehlend.
+- **Kommt es zurück:** Der Dienst ist ohne Eingriff wieder startbar; ein älterer Startfehler verschwindet.
+- **Leitstelle:** Der Bericht `knoten.dienste` nennt je Dienst `modell` mit `stand` (vorhanden, fehlt, ungeprueft) und
+  `grund`; ein neuer Stand geht sofort hinaus. Die Leitstelle blendet Dienste ohne Modell in den Listen für Apps aus.
 
 ## Speicherbedarf
 

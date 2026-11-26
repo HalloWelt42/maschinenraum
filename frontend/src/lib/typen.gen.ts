@@ -30,6 +30,7 @@ export type Prozesszustand = 'aus' | 'startet' | 'laeuft' | 'stoppt' | 'gestoert
  * via the `definition` "Soll".
  */
 export type Soll = 'laeuft' | 'aus';
+export type Modellstand = 'vorhanden' | 'fehlt' | 'ungeprueft';
 /**
  * This interface was referenced by `Maschinenraum`'s JSON-Schema
  * via the `definition` "Zustand".
@@ -45,6 +46,11 @@ export type Verbindung = 'aus' | 'ohne_schluessel' | 'verbindet' | 'verbunden' |
  * via the `definition` "Befehlsart".
  */
 export type Befehlsart = 'dienst_starten' | 'dienst_anhalten' | 'laeufer_prozess_beenden';
+/**
+ * This interface was referenced by `Maschinenraum`'s JSON-Schema
+ * via the `definition` "Modellstand".
+ */
+export type Modellstand1 = 'vorhanden' | 'fehlt' | 'ungeprueft';
 
 export interface Maschinenraum {
   Stand?: Stand;
@@ -120,7 +126,9 @@ export interface Leitstelle {
   ca_datei: string | null;
 }
 /**
- * Weg der Leitstelle zu den Diensten (wie bei einem Modell-Läufer); nur mit dem Schlüssel nutzbar.
+ * Weg der Leitstelle zu den Diensten und zum Modell-Läufer; nur mit dem Schlüssel nutzbar. Liegt im Ordner
+ * `zertifikate` ein Zertifikat der Hausstelle (`durchleitung.pem` und `durchleitung-schluessel.pem`, tools/zertifikat.sh),
+ * spricht sie TLS (HELF-166).
  *
  * This interface was referenced by `Maschinenraum`'s JSON-Schema
  * via the `definition` "Durchleitung".
@@ -376,9 +384,20 @@ export interface DienstAnsicht {
   anhalten_erlaubt: boolean;
   soll: Soll | null;
   meldung: string;
+  modell: Modellpruefung;
   datei: string;
   protokolldatei: string;
   ordner: string;
+}
+/**
+ * Ob das Modell eines Dienstes da ist, aus seiner Modellprüfung, ohne ihn zu starten (MR-7).
+ *
+ * This interface was referenced by `Maschinenraum`'s JSON-Schema
+ * via the `definition` "Modellpruefung".
+ */
+export interface Modellpruefung {
+  stand: Modellstand;
+  grund: string;
 }
 /**
  * Ein Steuerprogramm des Rechners (etwa das Stellwerk): nur starten, anhalten, öffnen; keine KI.

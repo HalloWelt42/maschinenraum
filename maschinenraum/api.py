@@ -27,7 +27,7 @@ from . import __version__, nachbar
 from .konfig import Einstellungen, Ordner
 from .leitstelle import Leitstellenkanal, LeitstellenStand
 from .messen import Messer
-from .protokoll import Befehl, BefehlErgebnis, Befehlsart, Faehigkeit, Messwerte, Prozesszustand
+from .protokoll import Befehl, BefehlErgebnis, Befehlsart, Faehigkeit, Messwerte, Modellpruefung, Prozesszustand
 from .prozesse import Soll, Verwalter, bericht
 from .schlaf import Schlafwaechter
 
@@ -56,7 +56,8 @@ class DienstAnsicht(BaseModel):
     cpu_prozent: float | None
     anhalten_erlaubt: bool
     soll: Soll | None
-    meldung: str
+    meldung: str                    # fehlt das Modell, steht das hier (Modell fehlt: Grund)
+    modell: Modellpruefung          # Stand aus der Modellprüfung der Dienstdatei
     datei: str
     protokolldatei: str
     ordner: str
@@ -162,12 +163,12 @@ class Laufzeit:
     def ansicht(self) -> list[DienstAnsicht]:
         ergebnis = []
         for d in self.verwalter.dienste.values():
-            b, k, v = bericht(d, self.verwalter.speicherschutz), d.bericht(), d.vorlage
+            b, k, v = bericht(d, self.verwalter.speicherschutz, self.verwalter.modellwache.stand(d)), d.bericht(), d.vorlage
             ergebnis.append(DienstAnsicht(kennung=b.kennung, name=b.name, aufgabe=v.aufgabe, beschreibung=v.beschreibung, faehigkeiten=sorted(b.faehigkeiten, key=lambda f: f.value),
                                           port=b.port, oberflaeche=v.oberflaeche, zustand=b.zustand, fremd=b.fremd, gb_jetzt=b.gb_jetzt,
                                           bedarf_gb=b.bedarf_gb, spitze_gb=k.spitze_gb, schaetzung_gb=v.speicher_gb, grenze_gb=b.grenze_gb,
                                           sperre=b.sperre, sperre_seit=d.stand.sperre.seit if d.stand.sperre else None, aktiv=b.aktiv,
-                                          cpu_prozent=k.cpu_prozent, anhalten_erlaubt=b.anhalten_erlaubt, soll=k.soll, meldung=b.meldung,
+                                          cpu_prozent=k.cpu_prozent, anhalten_erlaubt=b.anhalten_erlaubt, soll=k.soll, meldung=b.meldung, modell=b.modell,
                                           datei=str(self.ordner.dienste_ordner / f"{b.kennung}.toml"), protokolldatei=str(d.protokolldatei()),
                                           ordner=str(v.ordner)))
         return ergebnis

@@ -31,7 +31,9 @@ from dienstkern.vorlage import Ladefehler
 
 from .konfig import HF_ORDNER, INSTANZ_PORT_ABSTAND, MODELLE_VARIABLE, PORT_VARIABLE, DienstVorlage, Einstellungen, Ordner, Speicherschutz
 from .messen import grafik_arbeitsmenge_gb
-from .protokoll import Befehl, BefehlErgebnis, Befehlsart, Dienstliste, ProzessBericht, Prozesszustand, Selbstauskunft
+from .modellwache import Modellwache
+from .protokoll import (Befehl, BefehlErgebnis, Befehlsart, Dienstliste, Modellpruefung, Modellstand, ProzessBericht,
+                        Prozesszustand, Selbstauskunft)
 
 __all__ = ["Soll", "Verwalter", "bericht"]
 
@@ -84,16 +86,21 @@ def mit_grenze(v: DienstVorlage, schutz: Speicherschutz, grafik_gb: float | None
     return v.model_copy(update={"umgebung": {**werte, **v.umgebung}})
 
 
-def bericht(d: Dienst, schutz: Speicherschutz) -> ProzessBericht:
-    """Stand eines Dienstes im Format, das die Leitstelle erwartet."""
+def bericht(d: Dienst, schutz: Speicherschutz, modell: Modellpruefung | None = None) -> ProzessBericht:
+    """Stand eines Dienstes im Format, das die Leitstelle erwartet. Fehlt sein Modell und läuft er nicht, sagt die Meldung
+    das (statt eines älteren Startfehlers)."""
     b, v = d.bericht(), d.vorlage
     assert isinstance(v, DienstVorlage)
     grund, stufe = grund_und_stufe(b.kennung)
+    modell = modell or Modellpruefung()
+    meldung = b.meldung
+    if modell.stand == Modellstand.FEHLT and b.zustand in (Zustand.AUS, Zustand.GESTOERT) and not b.sperre:
+        meldung = f"Modell fehlt: {modell.grund}"
     return ProzessBericht(kennung=b.kennung, name=b.name, aufgabe=v.aufgabe, faehigkeiten=set(v.faehigkeiten), port=b.port, zustand=Prozesszustand(b.zustand.value),
                           fremd=b.fremd, gb_jetzt=b.gb_jetzt, bedarf_gb=b.bedarf_gb, aktiv=b.aktiv, anhalten_erlaubt=v.leitstelle_anhalten,
                           plaetze=v.plaetze, selbstauskunft=Selbstauskunft(zweck=v.beschreibung, eignung=list(v.eignung), sprachen=list(v.sprachen)),
                           instanz_von=grund if stufe > 1 else None, instanzen=v.instanzen,
-                          grenze_gb=grenze_gb(v, schutz) if schutz.aktiv else None, sperre=b.sperre, meldung=b.meldung)
+                          grenze_gb=grenze_gb(v, schutz) if schutz.aktiv else None, sperre=b.sperre, meldung=meldung, modell=modell)
 
 
 def _als_befehlergebnis(art: Befehlsart, e: Ergebnis) -> BefehlErgebnis:
@@ -109,6 +116,7 @@ class Verwalter(Kernverwalter):
         self.weitere: set[str] = set()       # laufende weitere Instanzen (<grund>.<n>); beim Start aus Stand und Ports wiedergefunden
         self.hochgefahren = asyncio.Event()  # gesetzt, sobald der Start die laufenden Prozesse aller Dienste übernommen hat
         super().__init__(self._vorlagen, ordner.protokolle, ordner.zustand_datei, herkunft="vom Maschinenraum")
+        self.modellwache = Modellwache(self, ordner.modelle, einstellungen.messung.takt_s)
 
     def _vorlagen(self) -> tuple[list[DienstVorlage], list[Ladefehler]]:
         """Die Dienstdateien und die weiteren Instanzen, abgeleitet aus der jeweils gültigen Datei (folgen ihr)."""
@@ -127,6 +135,7 @@ class Verwalter(Kernverwalter):
         die Grundinstanzen trotzdem an (es steht im Protokoll). Die Dienstdateien gelten sofort (die Oberfläche zeigt sie,
         während noch gesucht wird)."""
         self._vorlagen_lesen()
+        self._nebenbei(self.modellwache.schleife())
         try:
             await self._weitere_wiederfinden()
         except Exception:
@@ -164,6 +173,12 @@ class Verwalter(Kernverwalter):
                     log.warning("%s läuft über der Höchstzahl von %d Instanzen: %s", d.vorlage.name, v.instanzen, meldung)
                 self.stand.dienste.pop(kennung, None)
         self._vorlagen_lesen()
+
+    async def startsperre(self, d: Dienst) -> str | None:
+        """Fehlt das Modell (Modellprüfung der Dienstdatei, frisch, wenn sich die Ablage geändert hat), startet der Dienst
+        nicht; das gilt für jeden Startweg, auch für die Leitstelle."""
+        m = await self.modellwache.frisch(d)
+        return f"Modell fehlt: {m.grund}" if m.stand == Modellstand.FEHLT else None
 
     @property
     def regeln(self) -> Neustartregeln:
@@ -204,4 +219,4 @@ class Verwalter(Kernverwalter):
         return _als_befehlergebnis(Befehlsart.DIENST_STARTEN, await self.neu_starten(kennung))
 
     def liste(self) -> Dienstliste:
-        return Dienstliste(dienste=[bericht(d, self.speicherschutz) for d in self.dienste.values()])
+        return Dienstliste(dienste=[bericht(d, self.speicherschutz, self.modellwache.stand(d)) for d in self.dienste.values()])
