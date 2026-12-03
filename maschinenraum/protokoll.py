@@ -84,6 +84,9 @@ class KnotenAnmeldung(BaseModel):
     messwege: list[str] = Field(default_factory=list)
     durchleitung_port: int | None = None    # Port, über den die Leitstelle Anfragen an die Dienste durchreicht
     durchleitung_tls: bool = False          # die Durchleitung spricht TLS (Zertifikat der Hausstelle, HELF-166)
+    # Empfohlene Arbeitsmenge der Grafik in GiB (Metal recommendedMaxWorkingSetSize, LS-38): mehr sollen alle Modelle
+    # zusammen nicht in den Grafikspeicher legen. None: nicht messbar (kein Metal) oder ältere Fassung
+    grafik_arbeitsmenge_gb: float | None = None
 
 
 class Akku(BaseModel):
@@ -95,6 +98,14 @@ class Akku(BaseModel):
     rest_min: int | None = None                   # bis voll (lädt) oder bis leer (ohne Netzteil); None: unbekannt
     kapazitaet_prozent: float | None = None       # Zustand: heutige volle Kapazität in Prozent der ursprünglichen
     zyklen: int | None = None                     # Ladezyklen
+
+
+class Speicherdruck(str, Enum):
+    """Speicherdruck des Systems (auf dem Mac kern.memorystatus_vm_pressure_level), wie die Aktivitätsanzeige ihn zeigt."""
+
+    NORMAL = "normal"
+    WARNUNG = "warnung"               # das System komprimiert und lagert aus
+    KRITISCH = "kritisch"             # das System beendet bald Programme
 
 
 class Messwerte(BaseModel):
@@ -112,6 +123,8 @@ class Messwerte(BaseModel):
     temperatur_c: float | None = None
     leistung_w: float | None = None
     akku: Akku | None = None                      # nur Rechner mit Akku
+    grafik_belegt_gb: float | None = None         # vom Grafiktreiber belegter Speicher aller Programme (LS-38); None: nicht messbar
+    speicherdruck: Speicherdruck | None = None    # None: nicht messbar
 
 
 class Prozesszustand(str, Enum):

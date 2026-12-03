@@ -44,7 +44,7 @@ from . import __version__
 from .dockerlast import Dockermesser
 from .konfig import Ordner
 from .laeuferlast import Laeuferaufsicht, Lastmesser
-from .messen import Messer
+from .messen import Messer, grafik_arbeitsmenge_gb
 from .protokoll import Befehl, Befehlsart, Fremdzugriffe, KnotenAnmeldung, KnotenLast, KnotenSchlaeft, Schlafgrund
 from .prozesse import Verwalter
 from .schlaf import voll_wach
@@ -110,6 +110,10 @@ class Umschlag(BaseModel):
     an: str = "leitstelle"
     bezug: str | None = None
     nutzlast: dict[str, Any] = Field(default_factory=dict)
+
+
+def _gerundet(gb: float | None) -> float | None:
+    return round(gb, 2) if gb is not None else None
 
 
 def _umschlag(art: str, nutzlast: BaseModel, bezug: str | None = None) -> str:
@@ -245,7 +249,7 @@ class Leitstellenkanal:
         name = e.name or socket.gethostname().removesuffix(".local")
         return KnotenAnmeldung(name=name, betriebssystem=system, architektur=platform.machine(), speicher_gb=gesamt,
                                agent_version=__version__, messwege=self.messer.messwege(), durchleitung_port=e.durchleitung.port,
-                               durchleitung_tls=self.ordner.durchleitung_tls() is not None)
+                               durchleitung_tls=self.ordner.durchleitung_tls() is not None, grafik_arbeitsmenge_gb=_gerundet(grafik_arbeitsmenge_gb()))
 
     async def _schleife(self, kanal: str, pause_max: float) -> None:
         self._pause_s = 1.0

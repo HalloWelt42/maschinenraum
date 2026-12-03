@@ -364,6 +364,14 @@ dazu der Akku (Ladestand, Netzteil, Laden, Restzeit, Zustand, Ladezyklen) aus `i
 alle 30 Sekunden gefragt. Je Dienst
 der Speicher seiner Prozesse (Mac: physischer Fußabdruck, Linux: PSS).
 
+Für die Ladeprüfung der Leitstelle (LS-38) meldet der Maschinenraum auf dem Mac zusätzlich, was der Rechner an
+Grafikspeicher verträgt und was davon gerade belegt ist: in der Anmeldung (`knoten.anmelden`) die empfohlene
+Arbeitsmenge der Grafik (`grafik_arbeitsmenge_gb`, Metal recommendedMaxWorkingSetSize), in jedem Messwert den vom
+Grafiktreiber belegten Speicher aller Programme (`grafik_belegt_gb`, der größere Wert von "Alloc system memory" und "In
+use system memory" aus `ioreg -c IOAccelerator`) und den Speicherdruck des Systems (`speicherdruck`: normal, warnung,
+kritisch; dieselbe Messung wie der Speicherschutz). Wo das nicht messbar ist (Linux), fehlen die Felder; ältere
+Leitstellen übergehen sie.
+
 ## Entwickeln
 
 ```bash

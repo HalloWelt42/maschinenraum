@@ -1,6 +1,13 @@
 // Erzeugt aus den Pydantic-Modellen des Maschinenraums (npm run typen). Nicht von Hand ändern.
 
 /**
+ * Speicherdruck des Systems (auf dem Mac kern.memorystatus_vm_pressure_level), wie die Aktivitätsanzeige ihn zeigt.
+ *
+ * This interface was referenced by `Maschinenraum`'s JSON-Schema
+ * via the `definition` "Speicherdruck".
+ */
+export type Speicherdruck = 'normal' | 'warnung' | 'kritisch';
+/**
  * This interface was referenced by `Maschinenraum`'s JSON-Schema
  * via the `definition` "Faehigkeit".
  */
@@ -345,6 +352,8 @@ export interface Messwerte {
   temperatur_c: number | null;
   leistung_w: number | null;
   akku: Akku | null;
+  grafik_belegt_gb: number | null;
+  speicherdruck: Speicherdruck | null;
 }
 /**
  * Akku eines tragbaren Rechners (in `knoten.messwerte`); fehlt bei Rechnern ohne Akku. Fehlende Angaben sind None.

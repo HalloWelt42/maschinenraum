@@ -20,10 +20,10 @@ import subprocess
 import threading
 from pathlib import Path
 
-from dienstkern.messen import GIB, MAC, befehl
+from dienstkern.messen import GIB, MAC, Druckstufe, befehl, systemspeicher
 
 from .akku import Akkumesser
-from .protokoll import Messwerte
+from .protokoll import Messwerte, Speicherdruck
 
 TEMPERATUR_PLAUSIBEL = (15.0, 120.0)            # °C; außerhalb ist es ein Messfehler des Sensors
 
@@ -49,6 +49,38 @@ def grafik_arbeitsmenge_gb() -> float | None:
         return wert / GIB if wert else None
     except (OSError, AttributeError):
         return None
+
+
+def grafik_belegt_gb() -> float | None:
+    """Was der Grafiktreiber gerade an Speicher hält, über alle Programme (LS-38), in GiB: der größere der beiden Werte
+    "Alloc system memory" und "In use system memory" aus den Leistungswerten des Grafikbeschleunigers (ioreg). Daran
+    sieht die Leitstelle, wie nah der Rechner an seiner Grafikgrenze ist, auch mit Modellen, die sie nicht geladen hat.
+    None ohne Mac oder wenn ioreg den Wert nicht nennt."""
+    if not MAC:
+        return None
+    try:
+        return grafik_belegt_aus_ioreg(befehl("ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"))
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def grafik_belegt_aus_ioreg(text: str) -> float | None:
+    """Belegter Grafikspeicher aus der Ausgabe von `ioreg -c IOAccelerator` in GiB; mehrere Beschleuniger zählen zusammen."""
+    summe, gefunden = 0, False
+    for block in re.findall(r'"PerformanceStatistics" = \{([^}]*)\}', text):
+        werte = [int(w) for w in re.findall(r'"(?:Alloc system memory|In use system memory)"=(\d+)', block)]
+        if werte:
+            summe, gefunden = summe + max(werte), True
+    return summe / GIB if gefunden else None
+
+
+SPEICHERDRUCK = {Druckstufe.NORMAL: Speicherdruck.NORMAL, Druckstufe.WARNUNG: Speicherdruck.WARNUNG, Druckstufe.KRITISCH: Speicherdruck.KRITISCH}
+
+
+def speicherdruck() -> Speicherdruck | None:
+    """Speicherdruck des Systems (LS-38), dieselbe Messung wie der Speicherschutz (Dienstkern). Nur auf dem Mac: Linux
+    meldet keine Druckstufe, dort bleibt er None statt eines erfundenen "normal"."""
+    return SPEICHERDRUCK[systemspeicher().druck] if MAC else None
 
 
 def speicher() -> tuple[float, float, float | None, float | None]:
@@ -192,6 +224,8 @@ class Messer:
 
     def messwege(self) -> list[str]:
         wege = ["speicher", "swap", "platte", "last"] + (["akku"] if self.akku.vorhanden else [])
+        if MAC:
+            wege += ["grafikspeicher", "speicherdruck"]
         if self.cpu:
             wege += ["cpu", "temperatur"]
         if self.macmon:
@@ -205,7 +239,9 @@ class Messer:
                           swap_belegt_gb=round(swap, 2) if swap is not None else None,
                           swap_gesamt_gb=round(swap_gesamt, 2) if swap_gesamt is not None else None,
                           last_1m=round(os.getloadavg()[0], 2), platte_frei_gb=round(frei, 1), platte_gesamt_gb=round(platte, 1),
-                          akku=self.akku.messen())
+                          akku=self.akku.messen(), speicherdruck=speicherdruck())
+        if (grafik := grafik_belegt_gb()) is not None:
+            werte.grafik_belegt_gb = round(grafik, 2)
         if self.cpu:
             werte.cpu_prozent, werte.temperatur_c = self.cpu.messen(), temperatur_linux()
         if self.macmon:
