@@ -11,6 +11,7 @@ export const FAEHIGKEIT: Record<Faehigkeit, { wort: string; symbol: string; klas
   bild_erzeugen: { wort: 'Bild erzeugen', symbol: 'fa-palette', klasse: 'bild', farbe: 'var(--mr-flieder)' },
   bild_bearbeiten: { wort: 'Bild bearbeiten', symbol: 'fa-wand-magic-sparkles', klasse: 'bild', farbe: 'var(--mr-flieder)' },
   bild_erkennen: { wort: 'Bild erkennen', symbol: 'fa-expand', klasse: 'bild', farbe: 'var(--mr-flieder)' },
+  handschrift_erkennen: { wort: 'Handschrift erkennen', symbol: 'fa-pen-nib', klasse: 'bild', farbe: 'var(--mr-flieder)' },
   stimme: { wort: 'Stimme', symbol: 'fa-microphone-lines', klasse: 'stimme', farbe: 'var(--mr-rose)' },
   stimme_klonen: { wort: 'Stimmklon', symbol: 'fa-clone', klasse: 'stimme', farbe: 'var(--mr-rose)' },
   sprecher_erkennen: { wort: 'Sprecher erkennen', symbol: 'fa-fingerprint', klasse: 'hoeren', farbe: 'var(--mr-minze)' },

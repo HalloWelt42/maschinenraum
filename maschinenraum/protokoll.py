@@ -23,6 +23,7 @@ class Faehigkeit(str, Enum):
     BILD_ERZEUGEN = "bild_erzeugen"
     BILD_BEARBEITEN = "bild_bearbeiten"   # leitet die Leitstelle aus dem Bild-Steckbrief ab; hier für das gemeinsame Protokoll
     BILD_ERKENNEN = "bild_erkennen"   # Texte mit Rahmen und Gesichter finden (Apple Vision, LS-35)
+    HANDSCHRIFT_ERKENNEN = "handschrift_erkennen"   # Handschrift aus Strichdaten lesen (Dienst handschrift-erkennen, MR-15)
     STIMME = "stimme"
     STIMME_KLONEN = "stimme_klonen"
     SPRECHER_ERKENNEN = "sprecher_erkennen"
@@ -43,6 +44,7 @@ AUFGABE: dict[Faehigkeit, str] = {
     Faehigkeit.BILD_ERZEUGEN: "Bilderzeugung",
     Faehigkeit.BILD_BEARBEITEN: "Bildbearbeitung",
     Faehigkeit.BILD_ERKENNEN: "Bilderkennung",
+    Faehigkeit.HANDSCHRIFT_ERKENNEN: "Handschrifterkennung",
     Faehigkeit.STIMME: "Sprachausgabe",
     Faehigkeit.STIMME_KLONEN: "Sprachausgabe",
     Faehigkeit.SPRECHER_ERKENNEN: "Spracherkennung",

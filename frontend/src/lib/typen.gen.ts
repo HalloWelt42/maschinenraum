@@ -14,6 +14,7 @@ export type Faehigkeit =
   | 'bild_erzeugen'
   | 'bild_bearbeiten'
   | 'bild_erkennen'
+  | 'handschrift_erkennen'
   | 'stimme'
   | 'stimme_klonen'
   | 'sprecher_erkennen'
