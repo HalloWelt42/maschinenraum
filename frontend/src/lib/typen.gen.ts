@@ -29,7 +29,8 @@ export type Faehigkeit =
   | 'musik'
   | 'werkzeug'
   | 'ton'
-  | 'vektorsuche';
+  | 'vektorsuche'
+  | 'medien';
 /**
  * This interface was referenced by `Maschinenraum`'s JSON-Schema
  * via the `definition` "Prozesszustand".

@@ -221,6 +221,8 @@ class DienstVorlage(Vorlage):
     faehigkeiten: set[Faehigkeit] = Field(min_length=1)
     leitstelle_anhalten: bool = Field(default=True, description="die Leitstelle darf ihn anhalten, um Speicher freizumachen; nein: nur von Hand")
     plaetze: int = Field(default=1, ge=1, le=64, description="so viele Anfragen nimmt der Dienst gleichzeitig an; die Leitstelle teilt danach zu")
+    plaetze_je_anwendung: int | None = Field(default=None, ge=1, le=64, description="davon höchstens so viele für eine Anwendung "
+                                             "zugleich, damit eine App nicht alle Plätze belegt; leer: ohne Grenze")
     instanzen: int = Field(default=1, ge=1, le=8, description="so viele Prozesse darf die Leitstelle bei Andrang starten; Instanz n "
                            "läuft auf port + 100 (n-1), ihren Port nimmt der befehl als $MASCHINENRAUM_PORT")
     eignung: list[Eignung] = Field(default_factory=list, description="wofür er besonders taugt (denken, programmieren, lange_texte, schnell, gruendlich); geht mit der beschreibung als Selbstauskunft an die Leitstelle")
@@ -228,6 +230,12 @@ class DienstVorlage(Vorlage):
     modellpruefung: list[str] = Field(default_factory=list, description="Befehl, der ohne Laden und ohne Netz prüft, ob das Modell "
                                       "des Dienstes da ist: Rückgabe 0 vorhanden, 1 fehlt, die letzte Zeile ist der Grund; läuft im "
                                       "ordner mit der Umgebung des Dienstes. Leer: ungeprüft (wie früher)")
+
+    @model_validator(mode="after")
+    def _je_anwendung_hoechstens_alle(self) -> "DienstVorlage":
+        if self.plaetze_je_anwendung is not None and self.plaetze_je_anwendung > self.plaetze:
+            raise ValueError(f"plaetze_je_anwendung ({self.plaetze_je_anwendung}) größer als plaetze ({self.plaetze})")
+        return self
 
     @model_validator(mode="after")
     def _instanzen_brauchen_port(self) -> "DienstVorlage":

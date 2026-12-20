@@ -98,7 +98,7 @@ def bericht(d: Dienst, schutz: Speicherschutz, modell: Modellpruefung | None = N
         meldung = f"Modell fehlt: {modell.grund}"
     return ProzessBericht(kennung=b.kennung, name=b.name, aufgabe=v.aufgabe, faehigkeiten=set(v.faehigkeiten), port=b.port, zustand=Prozesszustand(b.zustand.value),
                           fremd=b.fremd, gb_jetzt=b.gb_jetzt, bedarf_gb=b.bedarf_gb, aktiv=b.aktiv, anhalten_erlaubt=v.leitstelle_anhalten,
-                          plaetze=v.plaetze, selbstauskunft=Selbstauskunft(zweck=v.beschreibung, eignung=list(v.eignung), sprachen=list(v.sprachen)),
+                          plaetze=v.plaetze, plaetze_je_anwendung=v.plaetze_je_anwendung, selbstauskunft=Selbstauskunft(zweck=v.beschreibung, eignung=list(v.eignung), sprachen=list(v.sprachen)),
                           instanz_von=grund if stufe > 1 else None, instanzen=v.instanzen,
                           grenze_gb=grenze_gb(v, schutz) if schutz.aktiv else None, sperre=b.sperre, meldung=meldung, modell=modell)
 

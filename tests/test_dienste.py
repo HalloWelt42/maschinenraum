@@ -144,13 +144,27 @@ async def test_plaetze_aus_der_dienstdatei_und_start_der_leitstelle(tmp_path: Pa
     from maschinenraum.protokoll import Befehl, Befehlsart
 
     port = freier_port()
-    o = ordner_mit_dienst(tmp_path, port, plaetze="4")
+    o = ordner_mit_dienst(tmp_path, port, plaetze="4", plaetze_je_anwendung="2")
     v = verwalter(o)
     await v.runde()
-    assert bericht(v.dienste["probe"], v.speicherschutz).plaetze == 4
+    b = bericht(v.dienste["probe"], v.speicherschutz)
+    assert b.plaetze == 4 and b.plaetze_je_anwendung == 2
     v.dienste["probe"].abstuerze.extend([0.0] * (v.regeln.im_fenster + 1))
     e = await v.befehl(Befehl(befehl=Befehlsart.DIENST_STARTEN, ziel="probe"), von_leitstelle=True)
     assert not e.erfolg and "bleibt nach" in e.meldung
+
+
+def test_plaetze_je_anwendung_hoechstens_alle_und_medien(tmp_path: Path):
+    """Eine App kann nicht mehr Plätze bekommen, als der Dienst hat (MR-19); die Fähigkeit medien (ffmpeg) ist bekannt."""
+    from maschinenraum.konfig import DienstVorlage
+    from maschinenraum.protokoll import aufgabe
+
+    grund = {"kennung": "ffmpeg", "name": "ffmpeg", "ordner": str(tmp_path), "befehl": ["true"], "faehigkeiten": ["medien"]}
+    assert DienstVorlage.model_validate({**grund, "plaetze": 4, "plaetze_je_anwendung": 2}).plaetze_je_anwendung == 2
+    assert DienstVorlage.model_validate(grund).plaetze_je_anwendung is None
+    with pytest.raises(ValueError, match="größer als plaetze"):
+        DienstVorlage.model_validate({**grund, "plaetze": 2, "plaetze_je_anwendung": 3})
+    assert aufgabe("ffmpeg", {Faehigkeit.MEDIEN}) == "Medienumwandlung"
 
 
 async def test_selbstauskunft_aus_der_dienstdatei(tmp_path: Path):

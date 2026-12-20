@@ -107,6 +107,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `eignung` | leer | wofür er besonders taugt, Wörter aus `denken`, `programmieren`, `lange_texte`, `schnell`, `gruendlich` (Selbstauskunft) |
 | `sprachen` | leer | Sprachen, die er kann, als Kürzel nach ISO 639-1 (`de`, `en`); leer heißt nicht angegeben (Selbstauskunft) |
 | `plaetze` | 1 | so viele Anfragen nimmt er gleichzeitig an; die Leitstelle teilt danach zu |
+| `plaetze_je_anwendung` | leer | davon höchstens so viele für eine Anwendung zugleich (etwa 2 von 4 beim ffmpeg-Dienst); leer: ohne Grenze |
 | `instanzen` | 1 | so viele Prozesse darf die Leitstelle bei Andrang starten; Instanz n heißt `<kennung>.<n>`, läuft auf `port + 100 (n-1)` und bekommt ihren Port in `MASCHINENRAUM_PORT` (im `befehl` als `$MASCHINENRAUM_PORT`, Pflicht ab 2). Weitere Instanzen folgen der Datei; angehalten sind sie weg, nach einem Neustart des Maschinenraums werden laufende wiedergefunden (siehe unten) |
 | `speicher_gb` | 1 | Anmeldung: was der Dienst bei der Arbeit braucht; Grundlage der Planung und der harten Grenze (ehrlich angeben, die Oberfläche zeigt die gemessene Spitze daneben) |
 | `speicher_grenze_gb` | leer | eigene harte Grenze; leer: `speicher_gb` mal Faktor plus Zuschlag (Speicherschutz) |

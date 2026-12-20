@@ -32,6 +32,7 @@ class Faehigkeit(str, Enum):
     WERKZEUG = "werkzeug"
     TON = "ton"                       # Tonarbeit ohne Modell (wandeln, messen, mischen)
     VEKTORSUCHE = "vektorsuche"       # Vektorspeicher: nach Bedeutung suchen und ablegen (Fundus, HELF-521)
+    MEDIEN = "medien"                 # ffmpeg für die Apps ohne Modell: umwandeln, schneiden, Standbilder (MR-19)
 
 
 # Aufgabe je Fähigkeit: steht klein hinter dem Modellnamen ("Whisper Large V3 · Spracherkennung"). Einzige Stelle dafür;
@@ -54,6 +55,7 @@ AUFGABE: dict[Faehigkeit, str] = {
     Faehigkeit.WERKZEUG: "Werkzeuge",
     Faehigkeit.TON: "Tonbearbeitung",
     Faehigkeit.VEKTORSUCHE: "Vektorsuche",
+    Faehigkeit.MEDIEN: "Medienumwandlung",
 }
 
 
@@ -174,6 +176,7 @@ class ProzessBericht(BaseModel):
     aktiv: bool = False                 # arbeitet gerade (Prozessorlast über der Schwelle des Dienstes)
     anhalten_erlaubt: bool = True       # darf die Leitstelle ihn anhalten, um Speicher freizumachen
     plaetze: int = 1                    # so viele Anfragen nimmt er gleichzeitig an
+    plaetze_je_anwendung: int | None = None   # davon höchstens so viele für eine Anwendung; None: ohne Grenze
     selbstauskunft: Selbstauskunft = Field(default_factory=Selbstauskunft)   # aus seiner Dienstdatei
     instanz_von: str | None = None      # weitere Instanz dieses Dienstes (Kennung <grund>.<n>); None: Grundinstanz
     instanzen: int = 1                  # so viele Instanzen darf die Leitstelle höchstens starten
