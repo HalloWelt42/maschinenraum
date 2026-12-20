@@ -31,6 +31,7 @@ class Faehigkeit(str, Enum):
     MUSIK = "musik"
     WERKZEUG = "werkzeug"
     TON = "ton"                       # Tonarbeit ohne Modell (wandeln, messen, mischen)
+    VEKTORSUCHE = "vektorsuche"       # Vektorspeicher: nach Bedeutung suchen und ablegen (Fundus, HELF-521)
 
 
 # Aufgabe je Fähigkeit: steht klein hinter dem Modellnamen ("Whisper Large V3 · Spracherkennung"). Einzige Stelle dafür;
@@ -52,6 +53,7 @@ AUFGABE: dict[Faehigkeit, str] = {
     Faehigkeit.MUSIK: "Musikerzeugung",
     Faehigkeit.WERKZEUG: "Werkzeuge",
     Faehigkeit.TON: "Tonbearbeitung",
+    Faehigkeit.VEKTORSUCHE: "Vektorsuche",
 }
 
 

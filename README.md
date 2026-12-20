@@ -103,7 +103,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `oberflaeche` | keine | Adresse einer eigenen Oberfläche des Dienstes; die Karte bekommt einen Knopf zum Öffnen |
 | `port` | keiner | erreichbar heißt: der Port nimmt Verbindungen an (IPv4 oder IPv6) |
 | `pruefadresse` | keine | strenger: eine Antwort unter 500 von dieser Adresse. Antwortet sie mit 500 oder mehr und JSON mit `zustand` `gestoert` oder `ohne_zugang` (so melden Klangwerk und Bildwerk etwa ein fehlendes Modell), endet der Start sofort mit ihrer `meldung` |
-| `faehigkeiten` | Pflicht | mindestens eine: `stimme`, `stimme_klonen`, `hoeren`, `sprecher_erkennen`, `sprecher_trennen`, `bild_erzeugen`, `musik`, ... |
+| `faehigkeiten` | Pflicht | mindestens eine: `stimme`, `stimme_klonen`, `hoeren`, `sprecher_erkennen`, `sprecher_trennen`, `bild_erzeugen`, `musik`, `vektorsuche` (ein Vektorspeicher, HELF-521), ... |
 | `eignung` | leer | wofür er besonders taugt, Wörter aus `denken`, `programmieren`, `lange_texte`, `schnell`, `gruendlich` (Selbstauskunft) |
 | `sprachen` | leer | Sprachen, die er kann, als Kürzel nach ISO 639-1 (`de`, `en`); leer heißt nicht angegeben (Selbstauskunft) |
 | `plaetze` | 1 | so viele Anfragen nimmt er gleichzeitig an; die Leitstelle teilt danach zu |

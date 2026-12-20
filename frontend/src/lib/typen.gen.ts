@@ -28,7 +28,8 @@ export type Faehigkeit =
   | 'sprecher_trennen'
   | 'musik'
   | 'werkzeug'
-  | 'ton';
+  | 'ton'
+  | 'vektorsuche';
 /**
  * This interface was referenced by `Maschinenraum`'s JSON-Schema
  * via the `definition` "Prozesszustand".
