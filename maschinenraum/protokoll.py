@@ -32,6 +32,7 @@ class Faehigkeit(str, Enum):
     WERKZEUG = "werkzeug"
     TON = "ton"                       # Tonarbeit ohne Modell (wandeln, messen, mischen)
     VEKTORSUCHE = "vektorsuche"       # Vektorspeicher: nach Bedeutung suchen und ablegen (Fundus, HELF-521)
+    NACHBEWERTEN = "nachbewerten"     # Reranker: Treffer einer Suche zur Frage neu ordnen (Fundus, HELF-542)
     MEDIEN = "medien"                 # ffmpeg für die Apps ohne Modell: umwandeln, schneiden, Standbilder (MR-19)
 
 
@@ -55,6 +56,7 @@ AUFGABE: dict[Faehigkeit, str] = {
     Faehigkeit.WERKZEUG: "Werkzeuge",
     Faehigkeit.TON: "Tonbearbeitung",
     Faehigkeit.VEKTORSUCHE: "Vektorsuche",
+    Faehigkeit.NACHBEWERTEN: "Nachbewertung",
     Faehigkeit.MEDIEN: "Medienumwandlung",
 }
 

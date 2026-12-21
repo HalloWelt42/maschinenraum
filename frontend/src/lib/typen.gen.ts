@@ -30,6 +30,7 @@ export type Faehigkeit =
   | 'werkzeug'
   | 'ton'
   | 'vektorsuche'
+  | 'nachbewerten'
   | 'medien';
 /**
  * This interface was referenced by `Maschinenraum`'s JSON-Schema

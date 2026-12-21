@@ -20,6 +20,7 @@ export const FAEHIGKEIT: Record<Faehigkeit, { wort: string; symbol: string; klas
   werkzeug: { wort: 'Werkzeuge', symbol: 'fa-screwdriver-wrench', klasse: 'werkzeug', farbe: 'var(--mr-sand)' },
   ton: { wort: 'Ton bearbeiten', symbol: 'fa-wave-square', klasse: 'hoeren', farbe: 'var(--mr-minze)' },
   vektorsuche: { wort: 'Vektorsuche', symbol: 'fa-database', klasse: 'einbettung', farbe: 'var(--mr-petrol)' },
+  nachbewerten: { wort: 'Nachbewerten', symbol: 'fa-arrow-down-wide-short', klasse: 'einbettung', farbe: 'var(--mr-petrol)' },
   medien: { wort: 'Medien umwandeln', symbol: 'fa-film', klasse: 'werkzeug', farbe: 'var(--mr-sand)' },
 };
 
