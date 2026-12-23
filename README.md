@@ -119,6 +119,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `pfad` | übliche Systempfade | Suchpfad für Programme |
 | `neustart` | ja | nach einem Absturz neu starten, solange der Dienst laufen soll |
 | `leitstelle_anhalten` | ja | die Leitstelle darf ihn anhalten, wenn ein Modell den Speicher braucht und er nicht arbeitet; nein: nur hier von Hand |
+| `heimnetz` | nein | der Dienst greift selbst auf Adressen im Heimnetz zu (ffmpeg liest die Dateien der Apps). Unter macOS startet er nach einem Neustart des Maschinenraums frisch: ein verwaister Prozess verliert die Freigabe "Lokales Netzwerk" |
 | `aktiv_ab_prozent` | 5 | ab dieser Prozessorlast (Prozent eines Kerns) gilt er als arbeitend; arbeitende Dienste hält die Leitstelle nicht an |
 | `steuerung` | prozess | `prozess`: der Befehl ist der Dienst und läuft, bis er angehalten wird. `befehle`: der Befehl startet etwas und kehrt zurück |
 | `pruefbefehl` | keiner | erreichbar heißt: dieser Befehl endet mit 0 |

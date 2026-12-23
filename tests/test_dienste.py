@@ -257,6 +257,32 @@ async def _instanz_starten(o: Ordner) -> Verwalter:
     return v
 
 
+async def _nach_neustart(o: Ordner, system: str) -> tuple[int, int]:
+    """Prozessgruppe des Dienstes vor und nach einem Neustart des Maschinenraums."""
+    alt = verwalter(o)
+    await alt.runde()
+    assert (await alt.befehl(Befehl(befehl=Befehlsart.DIENST_STARTEN, ziel="probe"))).erfolg
+    vorher = alt.stand.dienste["probe"].gruppe
+    neu = verwalter(o)
+    neu.system = system
+    await neu.hochfahren()
+    for _ in range(100):
+        nachher = neu.stand.dienste["probe"].gruppe
+        if nachher and nachher != vorher and neu.dienste["probe"].zustand.value == "laeuft":
+            break
+        await asyncio.sleep(0.05)
+    nachher = neu.stand.dienste["probe"].gruppe
+    assert (await neu.befehl(Befehl(befehl=Befehlsart.DIENST_ANHALTEN, ziel="probe"))).erfolg
+    return vorher, nachher
+
+
+@pytest.mark.parametrize("system, heimnetz, frisch", [("darwin", "true", True), ("darwin", "false", False), ("linux", "true", False)])
+async def test_dienst_mit_heimnetz_startet_nach_neustart_frisch(tmp_path: Path, system: str, heimnetz: str, frisch: bool):
+    """KINO-238: der verwaiste ffmpeg-Dienst galt als bereit, erreichte unter macOS aber keine App mehr."""
+    vorher, nachher = await _nach_neustart(ordner_mit_dienst(tmp_path, freier_port(), heimnetz=heimnetz), system)
+    assert (nachher != vorher) is frisch
+
+
 async def test_weitere_instanz_nach_neustart_wiedergefunden(tmp_path: Path):
     """Befund vom 27.10.2026: eine weitere Instanz (klangwerk-hoeren.2) lief nach dem Neustart des Maschinenraums sieben
     Tage verwaist weiter; er kannte sie nicht mehr, meldete sie der Leitstelle nicht, und die Beobachtung zeigte sie als

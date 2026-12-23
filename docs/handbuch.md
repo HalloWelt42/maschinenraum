@@ -123,6 +123,9 @@ dauert aber Stunden. Zurückspielen: den Ordner an seinen Ort legen (Modus 700, 
   signiert Python.app ab macOS 26 selbst fest als `org.python.python`; nach einem `brew upgrade python@3.13` also
   einfach `./installieren.sh` erneut ausführen. Von Hand: `codesign --force --sign - --identifier org.python.python
   <Python.app von python@3.13 im Homebrew-Keller>`, dann `launchctl kickstart -k gui/$(id -u)/maschinenraum`.
+- Ein Dienst gilt als bereit, erreicht aber keine Adresse im Heimnetz (`No route to host`): er lief schon, als der
+  Maschinenraum neu startete, und hat dabei die Freigabe "Lokales Netzwerk" verloren. Mit `heimnetz = true` in seiner
+  Dienstdatei startet er dann von selbst frisch; von Hand hilft "Neu starten" unter Dienste.
 - Nach einer Installation reagiert nichts: `launchctl print gui/$(id -u)/maschinenraum` und
   `~/Maschinenraum/protokolle/start.log` ansehen.
 - Das Symbol fehlt in der Menüleiste: `swiftc` fehlte bei der Installation (Xcode), dann erneut installieren.

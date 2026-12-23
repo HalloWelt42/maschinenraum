@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sys
 from pathlib import Path
 
 from dienstkern.dienst import Dienst
@@ -114,6 +115,7 @@ class Verwalter(Kernverwalter):
         self.ordner = ordner
         self.einstellungen = einstellungen
         self.weitere: set[str] = set()       # laufende weitere Instanzen (<grund>.<n>); beim Start aus Stand und Ports wiedergefunden
+        self.system = sys.platform
         self.hochgefahren = asyncio.Event()  # gesetzt, sobald der Start die laufenden Prozesse aller Dienste übernommen hat
         super().__init__(self._vorlagen, ordner.protokolle, ordner.zustand_datei, herkunft="vom Maschinenraum")
         self.modellwache = Modellwache(self, ordner.modelle, einstellungen.messung.takt_s)
@@ -142,6 +144,17 @@ class Verwalter(Kernverwalter):
             log.exception("Weitere Instanzen nicht wiedergefunden")
         await super().hochfahren()
         self.hochgefahren.set()
+        if self.system == "darwin":
+            for d in self._ohne_heimnetz():
+                log.info("%s lief vor dem Maschinenraum und erreicht so das Heimnetz nicht mehr: starte neu", d.vorlage.name)
+                self._nebenbei(self.neu_starten(d.kennung))
+
+    def _ohne_heimnetz(self) -> list[Dienst]:
+        """Übernommene Dienste, die selbst ins Heimnetz zugreifen. macOS rechnet die Freigabe "Lokales Netzwerk" dem Programm
+        zu, das den Prozess gestartet hat; ist es beendet, scheitert jeder Zugriff mit "No route to host", während der
+        Dienst selbst weiter als bereit gilt (KINO-238). Von außen gestartete bleiben unberührt."""
+        return [d for d in self.dienste.values() if isinstance(d.vorlage, DienstVorlage) and d.vorlage.heimnetz
+                and d.zustand == Zustand.LAEUFT and d.prozess is None and d.stand.gruppe]
 
     async def _weitere_wiederfinden(self) -> None:
         """Weitere Instanzen, die ein früherer Lauf gestartet hat. Geprüft wird jede erlaubte Stufe einer Dienstdatei und

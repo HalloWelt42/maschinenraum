@@ -220,6 +220,9 @@ class DienstVorlage(Vorlage):
 
     faehigkeiten: set[Faehigkeit] = Field(min_length=1)
     leitstelle_anhalten: bool = Field(default=True, description="die Leitstelle darf ihn anhalten, um Speicher freizumachen; nein: nur von Hand")
+    heimnetz: bool = Field(default=False, description="der Dienst greift selbst auf Adressen im Heimnetz zu; unter macOS startet er "
+                           "nach einem Neustart des Maschinenraums frisch, weil ein verwaister Prozess die Freigabe "
+                           "\"Lokales Netzwerk\" verliert")
     plaetze: int = Field(default=1, ge=1, le=64, description="so viele Anfragen nimmt der Dienst gleichzeitig an; die Leitstelle teilt danach zu")
     plaetze_je_anwendung: int | None = Field(default=None, ge=1, le=64, description="davon höchstens so viele für eine Anwendung "
                                              "zugleich, damit eine App nicht alle Plätze belegt; leer: ohne Grenze")
