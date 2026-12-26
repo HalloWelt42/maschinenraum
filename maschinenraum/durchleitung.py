@@ -21,14 +21,13 @@ from __future__ import annotations
 import asyncio
 import hmac
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager, suppress
 
 import httpx
 from dienstkern.zustand import Zustand
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from starlette.background import BackgroundTask
 from starlette.requests import ClientDisconnect
 
 from . import __version__
@@ -45,6 +44,21 @@ def _absage(status: int, grund: str, meldung: str) -> JSONResponse:
     """Grundwort und Satz, dazu im Fehlerformat der Leitstelle (`error.code`), das Apps auch roh durchgereicht lesen."""
     return JSONResponse({"grund": grund, "meldung": meldung, "error": {"code": grund, "message": meldung}}, status_code=status,
                         headers={"X-Maschinenraum-Grund": grund})
+
+
+class _Durchreichung(StreamingResponse):
+    """Die Antwort des Dienstes als Strom; `fertig` läuft am Ende immer, auch wenn der Dienst mitten in seiner Antwort
+    stirbt oder die Leitstelle geht (eine Hintergrundaufgabe liefe dann nicht)."""
+
+    def __init__(self, antwort: httpx.Response, kopf: dict[str, str], fertig: Callable[[], Awaitable[None]]) -> None:
+        super().__init__(antwort.aiter_raw(), status_code=antwort.status_code, headers=kopf)
+        self._fertig = fertig
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            await self._fertig()
 
 
 async def _koerper(request: Request, gesendet: asyncio.Event) -> AsyncIterator[bytes]:
@@ -146,6 +160,9 @@ def erstellen(laufzeit) -> FastAPI:
             if d is not None and d.stand.sperre is not None:     # die Speicherwache hat ihn mitten im Auftrag beendet
                 return _absage(507, "speicher", f"{name}: {d.stand.sperre.grund}")
             return _absage(502, "dienst_nicht_erreichbar", f"{name}: {type(f).__name__} {f}".strip())
+        except BaseException:
+            laufzeit.durchleitungen -= 1
+            raise
         if antwort is None:
             laufzeit.durchleitungen -= 1
             log.info("Durchleitung zu %s abgebrochen: die Leitstelle hat die Verbindung geschlossen", name)
@@ -156,6 +173,6 @@ def erstellen(laufzeit) -> FastAPI:
             await antwort.aclose()
 
         zurueck = {k: v for k, v in antwort.headers.items() if k.lower() not in OHNE_KOPF}
-        return StreamingResponse(antwort.aiter_raw(), status_code=antwort.status_code, headers=zurueck, background=BackgroundTask(fertig))
+        return _Durchreichung(antwort, zurueck, fertig)
 
     return app

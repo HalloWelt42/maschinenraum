@@ -47,11 +47,13 @@ def test_durchleitung(tmp_path: Path):
 # Mit echten Servern: der Testclient kennt kein Schließen der Verbindung. Ein Dienst, der wie ein Bilddienst erst am Ende
 # antwortet (keine Köpfe vorher), merkt sich, ob sein Aufrufer gegangen ist.
 
+import socket
 import threading
 import time
 from types import SimpleNamespace
 
 import httpx
+import pytest
 import uvicorn
 from dienstkern.zustand import Zustand
 from fastapi import FastAPI, Request
@@ -125,6 +127,32 @@ def test_abbruch_der_leitstelle_erreicht_den_dienst():
         assert lz.durchleitungen == 0, "die abgebrochene Durchleitung ist wieder abgezählt"
     finally:
         tor.should_exit = dienst.should_exit = True
+
+
+def test_stirbt_der_dienst_in_seiner_antwort_wird_abgezaehlt():
+    """HELF-729: die Speicherwache beendete einen Dienst mitten im Strom; die Durchleitung zählte ihn für immer als laufend,
+    und Neustart wie Ruheschlaf warteten vergeblich."""
+    dienst_port, port = freier_port(), freier_port()
+
+    def sterbender_dienst() -> None:
+        with socket.create_server(("127.0.0.1", dienst_port)) as s:
+            verbindung, _ = s.accept()
+            with verbindung:
+                verbindung.recv(65536)
+                verbindung.sendall(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhallo\r\n")
+
+    threading.Thread(target=sterbender_dienst, daemon=True).start()
+    lz = _laufzeit(dienst_port)
+    tor = _server(durchleitung.erstellen(lz), port)
+    try:
+        with pytest.raises(httpx.HTTPError):
+            httpx.get(f"http://127.0.0.1:{port}/bild/strom", headers=SCHLUESSEL, timeout=5)
+        ende = time.monotonic() + 3
+        while lz.durchleitungen and time.monotonic() < ende:
+            time.sleep(0.05)
+        assert lz.durchleitungen == 0
+    finally:
+        tor.should_exit = True
 
 
 # ── Modell-Läufer über die Durchleitung (HELF-166: ein Weg je Rechner) ────────
