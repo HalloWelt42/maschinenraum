@@ -4,7 +4,7 @@ description = "Maschinenraum: verwaltet die KI-Dienste eines Rechners an einem O
 requires-python = ">=3.11"
 dynamic = ["version"]
 dependencies = [
-  "dienstkern @ https://github.com/HalloWelt42/dienstkern/archive/41281bd1de98ccd9e3bf6e7c86ce991a8a7128b1.tar.gz",
+  "dienstkern @ https://github.com/HalloWelt42/dienstkern/archive/cfb13568a47853d3a635b6fb42983e7b951a0edf.tar.gz",
   "pydantic>=2.7",
   "websockets>=13",
   "fastapi>=0.115",

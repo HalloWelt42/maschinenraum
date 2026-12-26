@@ -111,6 +111,7 @@ werden mit einer lesbaren Meldung übergangen.
 | `instanzen` | 1 | so viele Prozesse darf die Leitstelle bei Andrang starten; Instanz n heißt `<kennung>.<n>`, läuft auf `port + 100 (n-1)` und bekommt ihren Port in `MASCHINENRAUM_PORT` (im `befehl` als `$MASCHINENRAUM_PORT`, Pflicht ab 2). Weitere Instanzen folgen der Datei; angehalten sind sie weg, nach einem Neustart des Maschinenraums werden laufende wiedergefunden (siehe unten) |
 | `speicher_gb` | 1 | Anmeldung: was der Dienst bei der Arbeit braucht; Grundlage der Planung und der harten Grenze (ehrlich angeben, die Oberfläche zeigt die gemessene Spitze daneben) |
 | `speicher_grenze_gb` | leer | eigene harte Grenze; leer: `speicher_gb` mal Faktor plus Zuschlag (Speicherschutz) |
+| `sperre_s` | leer | so lange bleibt der Dienst nach einem Abbruch durch die Speicherwache gesperrt, danach darf er wieder starten; leer: bis die Sperre von Hand aufgehoben ist |
 | `startzeit_s` | 120 | so lange darf der Start ohne Fortschritt dauern, bis er erreichbar ist. Fortschritt: der Dienst rechnet ab `aktiv_ab_prozent` oder sein Speicher wächst; ein Modell über Links aufs Hauptlager lädt fast ohne Rechenlast, sein Speicher wächst aber stetig |
 | `startzeit_hoechstens_s` | dreimal `startzeit_s` | länger dauert kein Start, auch wenn er noch vorankommt; nie kleiner als `startzeit_s` |
 | `anhaltezeit_s` | 20 | so lange darf das Beenden dauern, danach hart |
